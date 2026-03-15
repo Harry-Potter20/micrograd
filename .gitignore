@@ -1,0 +1,13 @@
+# Virtual environment
+venv/
+.env/
+micrograd/
+
+pycache/
+
+__pycache__/
+*.pyc
+*.pyo
+.DS_Store
+.venv/
+*.egg-info/
