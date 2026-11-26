@@ -2,6 +2,8 @@
 
 A from-scratch implementation of a backpropagation engine and neural network library, built while following [Andrej Karpathy's Neural Networks: Zero to Hero](https://www.youtube.com/playlist?list=PLAqhIrjkxbuWI23v9cThsA9GvCAUhRvKZ) series.
 
+This is a re-implementation of Andrej Karpathy's [micrograd](https://github.com/karpathy/micrograd), written by hand while following the lectures; the design and the original code are his.
+
 No PyTorch. No NumPy. Pure Python.
 
 ---
@@ -383,3 +385,9 @@ target:  1.0  predicted:  0.9131
 ## What's Next — Episode 2: Makemore
 
 Building a character-level language model that learns to generate names. Introduces probability, tensors, and the architecture that leads to GPT.
+
+---
+
+## License
+
+MIT. This project re-implements [karpathy/micrograd](https://github.com/karpathy/micrograd), so it carries Andrej Karpathy's original MIT copyright notice; see [LICENSE](LICENSE).
