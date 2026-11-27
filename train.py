@@ -18,8 +18,7 @@ for step in range(20):
     loss = sum((yout - ygt)**2 for ygt, yout in zip(ys, ypred))
 
     # zero gradients
-    for p in model.parameters():
-        p.grad = 0.0
+    model.zero_grad()
 
     # backward pass
     loss.backward()

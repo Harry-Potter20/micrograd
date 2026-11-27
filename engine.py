@@ -4,7 +4,7 @@ class Value:
     def __init__(self, data, _children=(), _op=''):
         self.data = data
         self.grad = 0.0
-        self._prev = set(_children)
+        self._prev = tuple(_children)
         self._op = _op
         self._backward = lambda: None  # Function to compute the gradient
 
@@ -50,15 +50,18 @@ class Value:
         topo = []
         visited = set()
 
-        def build_topo(v):
-            if v not in visited:
-                visited.add(v)
-                for child in v._prev:
-                    build_topo(child)
-                topo.append(v)
+        stack = [(self, False)]
+        while stack:
+            node, done = stack.pop()
+            if done:
+                topo.append(node)
+            elif node not in visited:
+                visited.add(node)
+                stack.append((node, True))
+                for child in node._prev:
+                    stack.append((child, False))
 
-
-        build_topo(self)
+       
 
         self.grad = 1.0
         for node in reversed(topo):
@@ -68,7 +71,8 @@ class Value:
     def tanh(self):
     
         x = self.data
-        t = (math.exp(2*x) - 1) / (math.exp(2*x) + 1)
+        e = math.exp(-2 * abs(x))
+        t = math.copysign((1-e)/(1+e), x)
         out = Value(t, _children=(self,), _op='tanh')
 
         def _backward():

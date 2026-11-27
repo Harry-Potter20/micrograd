@@ -1,7 +1,12 @@
 import random
 from engine import Value
 
-class Neuron:
+class Module:
+    def zero_grad(self):
+        for p in self.parameters():
+            p.grad = 0.0
+
+class Neuron(Module):
     def __init__(self, nin):
         self.w = [Value(random.uniform(-1, 1)) for _ in range(nin)]
         self.b = Value(random.uniform(-1, 1))
@@ -10,7 +15,7 @@ class Neuron:
         return self.w + [self.b]
 
     def __call__(self, x):
-        act = sum((wi * xi for wi, xi in zip(self.w, x)), Value(0.0))
+        act = sum((wi * xi for wi, xi in zip(self.w, x)), self.b)
         out = act.tanh()
         return out
 
@@ -20,7 +25,7 @@ class Neuron:
     
 
 
-class Layer:
+class Layer(Module):
     def __init__(self, nin, nout):
         self.neurons = [Neuron(nin) for _ in range(nout)]
 
@@ -35,7 +40,7 @@ class Layer:
     def __repr__(self):
         return f"Layer(neurons={self.neurons})"
     
-class MLP:
+class MLP(Module):
     def __init__(self, nin, nouts):
         sizes = [nin] + nouts
         self.layers = [Layer(sizes[i], sizes[i+1]) for i in range(len(nouts))]
