@@ -35,10 +35,30 @@ class Value:
     
     def __sub__(self, other):
         return self + (other * Value(-1.0))
+
+    def unary(self, value, local_grad, op):
+        out = Value(value, (self,), op)
+        def _backward():
+            self.grad += local_grad * out.grad
+        out._backward = _backward
+        return out
     
     def __pow__(self, exp):
-        assert exp == 2, "Only supports power of 2 for now"
-        return self * self
+        assert isinstance(exp, (int, float)), "numeric exponents only"
+        if self.data < 0 and exp!= int(exp):
+            raise ValueError("negative base with fractional exponent")
+        return self.unary(self.data ** exp, exp * self.data **(exp - 1), f'**{exp}')
+
+    def __truediv__(self, other):
+        return self * other ** -1
+
+    def log(self):
+        return self.unary(math.log(self.data), 1/self.data, 'log')
+
+    def sigmoid(self): 
+        e = math.exp(-abs(self.data))
+        s = 1/(1+e) if self.data >= 0 else e/(1+e)
+        return self.unary(s, s*(1-s), 'sigmoid')
     
     def __radd__(self, other):
         return self + other

@@ -56,12 +56,18 @@ def test_tanh():
 
     assert abs(a.grad - grad_check(forward, a)) < 0.001, "a.grad wrong"
     print("test_tanh passed")
+
 import audit_tools as at
+import task2_tools as t2
 
 def test_audit():
     assert at.run_all()
+def test_task2():
+    assert t2.run_all()
+    
 if __name__ == "__main__":
     test_add()
     test_mul()
     test_tanh()
     test_audit()
+    test_task2()
