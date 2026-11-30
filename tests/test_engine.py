@@ -59,11 +59,14 @@ def test_tanh():
 
 import audit_tools as at
 import task2_tools as t2
+import task3_tools as t3
 
 def test_audit():
     assert at.run_all()
 def test_task2():
     assert t2.run_all()
+def test_task3():
+    assert t3.run_all()
     
 if __name__ == "__main__":
     test_add()
@@ -71,3 +74,4 @@ if __name__ == "__main__":
     test_tanh()
     test_audit()
     test_task2()
+    test_task3()
