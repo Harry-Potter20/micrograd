@@ -42,3 +42,23 @@ class Tensor:
 
     def sum(self):
         return self.op(self.data.sum(), (self,), (lambda g: g * np.ones_like(self.data),))
+
+    @property
+    def T(self): 
+        return self.op(self.data.T, (self,), (lambda g: g.T,))
+
+    def relu(self):
+        return self.op(np.maximum(self.data, 0), (self,), (lambda g: g * (self.data > 0),))
+
+    def softmax(self):
+        e = np.exp(self.data - self.data.max(axis=-1, keepdims=True))
+        s = e / e.sum(axis=-1, keepdims=True)
+        return self.op(s, (self,), (lambda g: s * (g - (g * s).sum(axis=-1, keepdims=True)),))
+
+    def layernorm(self, eps=1e-5):
+        mu = self.data.mean(axis=-1, keepdims=True)
+        sigma = np.sqrt(self.data.var(axis=-1, keepdims=True) + eps)
+        y = (self.data - mu) / sigma
+        return self.op(y, (self,), (lambda g: (g - g.mean(axis=-1, keepdims=True) - y * (g * y).mean(axis=-1, keepdims=True)) / sigma,))
+        
+        
