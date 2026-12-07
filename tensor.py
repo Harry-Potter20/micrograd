@@ -1,6 +1,12 @@
 import numpy as np
 from engine import backprop
 
+def rowsum(a):
+    return a.sum(axis=-1, keepdims=True)
+
+def rowmean(a):
+    return a.mean(axis=-1, keepdims=True)
+    
 def unbroadcast(grad, shape):
     while grad.ndim > len(shape):
         grad = grad.sum(axis=0)
@@ -44,3 +50,23 @@ class Tensor:
 
     def sum(self):
         return self.op(self.data.sum(), (self,), (lambda g: g * np.ones_like(self.data),))
+
+    @property
+    def T(self):
+        return self.op(self.data.T, (self,), (lambda g: g.T,))
+
+    def relu(self):
+        return self.op(np.maximum(self.data, 0), (self,), (lambda g: g * (self.data > 0),))
+
+    def softmax(self):
+        e = np.exp(self.data - self.data.max(axis=-1, keepdims=True))
+        s = e / rowsum(e)
+        return self.op(s, (self,), (lambda g: s * (g - rowsum(g*s)),))
+
+    def layernorm(self, eps=1e-5):
+        x = self.data - rowmean(self.data)
+        sigma = np.sqrt(rowmean(x**2) + eps)
+        y = x / sigma
+        return self.op(y, (self,), (lambda g: (g - rowmean(g) - y * rowmean(g * y)) / sigma,))
+
+        
