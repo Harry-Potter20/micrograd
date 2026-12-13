@@ -42,7 +42,7 @@ class Tensor:
         return self.op(self.data * o.data, (self, o), (lambda g: g * o.data, lambda g: g * self.data))
 
     def __matmul__(self, o):
-        return self.op(self. data @ o.data, (self, o), (lambda g: g @ o.data.T, lambda g: self.data.T @ g))
+        return self.op(self. data @ o.data, (self, o), (lambda g: g @ o.data.mT, lambda g: self.data.mT @ g))
 
     def tanh(self):
         t = np.tanh(self.data)
@@ -53,7 +53,7 @@ class Tensor:
 
     @property
     def T(self):
-        return self.op(self.data.T, (self,), (lambda g: g.T,))
+        return self.op(self.data.mT, (self,), (lambda g: g.mT,))
 
     def relu(self):
         return self.op(np.maximum(self.data, 0), (self,), (lambda g: g * (self.data > 0),))
@@ -68,5 +68,13 @@ class Tensor:
         sigma = np.sqrt(rowmean(x**2) + eps)
         y = x / sigma
         return self.op(y, (self,), (lambda g: (g - rowmean(g) - y * rowmean(g * y)) / sigma,))
+    
+    
+    def reshape(self, *shape):
+        return self.op(self.data.reshape(shape), (self,), (lambda g: g.reshape(self.data.shape),))
+    
+    def transpose(self, *axes):
+        return self.op(self.data.transpose(axes), (self,), (lambda g: g.transpose(np.argsort(axes)),))
+        
 
         
