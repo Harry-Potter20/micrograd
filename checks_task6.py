@@ -27,3 +27,4 @@ x = ts[0].data.copy(); x[0, -1] += 10
 d = np.abs(mha(Tensor(x), *ts[1:], 2).data - out.data)
 print(d[1].max(), d[0, :-1].max())
 
+

@@ -75,6 +75,17 @@ class Tensor:
     
     def transpose(self, *axes):
         return self.op(self.data.transpose(axes), (self,), (lambda g: g.transpose(np.argsort(axes)),))
+    
+    def embed(self, idx):
+        def back(g):
+            z = 0*self.data; np.add.at(z, idx, g); return z
+        return self.op(self.data[idx], (self,), (back,))
+            
+    def cross_entropy(self, y):
+        z = self.data - self.data.max(axis=-1, keepdims=True)
+        logp = z - np.log(rowsum(np.exp(z)))
+        hot = np.eye(z.shape[-1])[y]
+        return self.op(-(logp*hot).sum()/y.size, (self,), (lambda g: g * (np.exp(logp)-hot)/y.size,))
         
 
         
